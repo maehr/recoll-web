@@ -54,7 +54,7 @@ def test_build_app_reads_topdirs(tmp_path: Path) -> None:
     (tmp_path / "recoll.conf").write_text(f"topdirs = {tmp_path}/docs\n")
     recoll = FakeRecoll(docs=make_docs(1))
     app = cli.build_app(Settings(confdir=str(tmp_path)), recoll=recoll)
-    text = TestClient(app).get("/?q=x").text
+    text = TestClient(app, base_url="http://localhost").get("/?q=x").text
     assert f'<option value="{tmp_path}/docs"' in text
     assert "Doc 0" in text
 
@@ -76,7 +76,7 @@ def test_serve_starts_uvicorn(started: list[dict[str, Any]], tmp_path: Path) -> 
     assert started[0]["host"] == "127.0.0.1"
     assert started[0]["port"] == 9001
     assert "Warning" not in result.output
-    text = TestClient(started[0]["app"]).get("/").text
+    text = TestClient(started[0]["app"], base_url="http://localhost").get("/").text
     assert '<option value="/b"' in text
 
 

@@ -62,6 +62,7 @@ then `~/.recoll`. It reads `topdirs` from `recoll.conf` and offers these folders
 | `--port` | `RECOLL_WEB_PORT` | `8080` | The port that the server listens on |
 | `--confdir`, `-c` | `RECOLL_WEB_CONFDIR` | see above | The Recoll configuration folder |
 | `--dir` | `RECOLL_WEB_DIRS` | `topdirs` | A folder for the folder filter and the download check. Repeat the option for more folders. The variable holds a JSON list. |
+| `--allowed-host` | `RECOLL_WEB_ALLOWED_HOSTS` | see [Security](#security) | A name to accept in the `Host` header. Repeat the option for more names. The variable holds a JSON list. |
 | `--allow-download` | `RECOLL_WEB_ALLOW_DOWNLOAD` | off | Serve the original files that are inside the folders |
 | (none) | `RECOLL_WEB_PAGE_SIZE` | `20` | The number of results on a page |
 | (none) | `RECOLL_WEB_PREVIEW_CHARS` | `45000` | The maximum length of a preview, in characters |
@@ -96,6 +97,10 @@ all indexed documents. recoll-web prints a warning when you give it another addr
 recoll-web protects the browser and the index in these ways:
 
 - It opens the index read-only. It cannot start an index run.
+- On a loopback address, it accepts only `localhost`, `127.0.0.1`, and `[::1]` in the `Host` header.
+  This stops a web page that uses DNS rebinding to read the index. Behind a reverse proxy that passes
+  its own name, add that name with `--allowed-host`. On another address, recoll-web accepts each
+  name unless you give `--allowed-host`.
 - It escapes all document text. It never shows document HTML as HTML.
 - It sends a strict Content Security Policy. The pages contain no inline script.
 - It refuses a download outside the folders, also through a symbolic link.
