@@ -188,7 +188,7 @@ def load_recoll() -> Recoll:  # pragma: no cover - needs the native module; see 
         RecollError: The module does not import.
     """
     try:
-        from recoll import rclextract, recoll  # noqa: PLC0415  # ty: ignore[unresolved-import]
+        from recoll import rclextract, recoll  # noqa: PLC0415  # ty: ignore[import-not-found]
     except ImportError as exc:
         raise RecollError(IMPORT_HELP) from exc
     # The native module is untyped. The protocol states what recoll-web expects of it.

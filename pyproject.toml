@@ -21,12 +21,12 @@ classifiers = [
 ]
 # The Recoll Python module is not on PyPI. It comes with Recoll: see README.md.
 dependencies = [
-    "fastapi>=0.156.4",
+    "fastapi>=0.170.6",
     "jinja2>=3.1.6",
     "markupsafe>=3.0.4",
-    "pydantic-settings>=2.16.1",
-    "typer>=0.27.3",
-    "uvicorn>=0.54.0",
+    "pydantic-settings>=2.16.4",
+    "typer>=0.32.0",
+    "uvicorn>=0.58.0",
 ]
 
 [project.urls]
@@ -39,19 +39,18 @@ recoll-web = "recoll_web.cli:main"
 
 [dependency-groups]
 dev = [
-    "commitizen>=4.19.2",
+    "commitizen>=4.21.3",
     "git-cliff>=2.14.2",
-    "httpx2>=2.16.0",
-    "prek>=0.5.7",
-    "pytest>=9.1.1",
+    "httpx2>=2.18.4",
+    "prek>=0.6.2",
+    "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
-    "ruff>=0.17.1",
-    # ty is in beta: pin it exactly.
-    "ty==0.0.90",
+    "ruff>=0.17.8",
+    "ty>=1.5.0",
 ]
 
 [build-system]
-requires = ["uv_build>=0.13.4,<0.14.0"]
+requires = ["uv_build>=0.14.0,<0.15.0"]
 build-backend = "uv_build"
 
 [tool.ruff]
