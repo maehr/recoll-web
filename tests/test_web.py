@@ -29,7 +29,8 @@ PAGE = ResultPage(hits=(HIT,), total=25, page=2, pages=3)
 
 
 def client_for(stub: StubBackend, **settings: object) -> TestClient:
-    return TestClient(create_app(Settings(**settings), stub.backend()))  # ty: ignore[invalid-argument-type]
+    app = create_app(Settings(**settings), stub.backend())  # ty: ignore[invalid-argument-type]
+    return TestClient(app, base_url="http://localhost")
 
 
 def test_home_page() -> None:
@@ -216,3 +217,21 @@ def test_static_files_and_source_link() -> None:
     assert client.get("/static/app.js").status_code == 200
     assert client.get("/static/htmx.min.js").status_code == 200
     assert 'href="https://example.org/src"' in client.get("/").text
+
+
+@pytest.mark.parametrize(
+    ("settings", "host", "status"),
+    [
+        ({}, "localhost:8080", 200),
+        ({}, "127.0.0.1", 200),
+        ({}, "[::1]:8080", 200),
+        ({}, "attacker.example", 400),
+        ({"allowed_hosts": ("search.example.org",)}, "search.example.org", 200),
+        ({"host": "0.0.0.0"}, "nas.local", 200),  # noqa: S104 - a bind value, no server starts
+        ({"host": "0.0.0.0", "allowed_hosts": ("nas.local",)}, "attacker.example", 400),  # noqa: S104 - a bind value, no server starts
+    ],
+)
+def test_host_header_check(settings, host, status):
+    response = client_for(StubBackend(), **settings).get("/", headers={"Host": host})
+    assert response.status_code == status
+    assert response.headers["x-content-type-options"] == "nosniff"

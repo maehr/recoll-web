@@ -90,6 +90,14 @@ def serve(
             "[default: topdirs of recoll.conf]",
         ),
     ] = None,
+    allowed_hosts: Annotated[
+        list[str] | None,
+        typer.Option(
+            "--allowed-host",
+            help="Accept this name in the Host header, for a reverse proxy. Repeat for more. "
+            "[default: local names on a loopback address, else all]",
+        ),
+    ] = None,
     allow_download: Annotated[
         bool | None,
         typer.Option(
@@ -108,6 +116,7 @@ def serve(
         "port": port,
         "confdir": confdir,
         "dirs": tuple(dirs) if dirs else None,
+        "allowed_hosts": tuple(allowed_hosts) if allowed_hosts else None,
         "allow_download": allow_download,
     }
     settings = Settings(**{key: value for key, value in given.items() if value is not None})

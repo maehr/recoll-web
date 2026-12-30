@@ -532,6 +532,25 @@ def is_loopback(host: str) -> bool:
         return host == "localhost"
 
 
+def trusted_hosts(bind: str, allowed: Sequence[str]) -> tuple[str, ...]:
+    """Return the values of the ``Host`` header that the server accepts. ``"*"`` accepts all.
+
+    A server on a loopback address accepts local names only. Without this check, a web page can
+    point its own name at ``127.0.0.1`` (DNS rebinding) and read the index through the browser.
+    ``allowed`` adds names, for example the name that a reverse proxy sends.
+
+    Example:
+        >>> trusted_hosts("127.0.0.1", ["search.example.org"])
+        ('localhost', '127.0.0.1', '[::1]', 'search.example.org')
+        >>> trusted_hosts("0.0.0.0", []), trusted_hosts("0.0.0.0", ["nas.local"])
+        (('*',), ('nas.local',))
+    """
+    if not is_loopback(bind):
+        return tuple(allowed) or ("*",)
+    name = f"[{bind}]" if ":" in bind else bind
+    return tuple(dict.fromkeys(("localhost", "127.0.0.1", "[::1]", name, *allowed)))
+
+
 def wants_fragment(headers: Mapping[str, str]) -> bool:
     """Return whether an htmx request wants a page fragment instead of the full page.
 

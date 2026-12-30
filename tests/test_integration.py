@@ -152,7 +152,7 @@ def test_fetch_extracts_a_mail_message(index: Index) -> None:
 
 def test_web_page_escapes_once(index: Index) -> None:
     settings = Settings(confdir=index.confdir, dirs=(str(index.docs),), allow_download=True)
-    client = TestClient(create_app(settings, index.backend()))
+    client = TestClient(create_app(settings, index.backend()), base_url="http://localhost")
     text = client.get("/?q=compares", headers={"HX-Request": "true"}).text
     assert "a &lt; b &amp; c" in text
     assert "&amp;lt;" not in text

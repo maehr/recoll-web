@@ -22,6 +22,7 @@ from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from starlette.background import BackgroundTask
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from . import __version__
 from .core import (
@@ -33,6 +34,7 @@ from .core import (
     highlight_markup,
     page_links,
     strip_marks,
+    trusted_hosts,
     wants_fragment,
 )
 from .recoll_backend import Backend, RecollError
@@ -68,6 +70,7 @@ class Settings(BaseSettings):
     port: int = Field(8080, ge=1, le=65535)
     confdir: str | None = None
     dirs: tuple[str, ...] = ()
+    allowed_hosts: tuple[str, ...] = ()
     allow_download: bool = False
     page_size: int = Field(20, ge=1, le=200)
     preview_chars: int = Field(45_000, ge=1)
@@ -151,12 +154,19 @@ def create_app(settings: Settings, backend: Backend) -> FastAPI:
         >>> from fastapi.testclient import TestClient
         >>> from .core import EMPTY_PAGE
         >>> app = create_app(Settings(), Backend(lambda r: EMPTY_PAGE, None, None))
-        >>> TestClient(app).get("/").status_code
+        >>> TestClient(app, base_url="http://localhost").get("/").status_code
         200
     """
     app = FastAPI(title="Recoll Web", version=__version__, docs_url=None, redoc_url=None)
     app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
     templates = make_templates(settings)
+
+    # Added first, so that a rejected request also gets the security headers.
+    app.add_middleware(
+        TrustedHostMiddleware,
+        allowed_hosts=trusted_hosts(settings.host, settings.allowed_hosts),
+        www_redirect=False,
+    )
 
     @app.middleware("http")
     async def security_headers(
